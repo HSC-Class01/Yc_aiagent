@@ -1,77 +1,67 @@
-# 지역별 고령화·의료 인프라 분석 AI Agent
+# 전국 시군구 고령화·의료 인프라 분석 Agent
 
-전국 시·군·구의 고령화 수준과 의료기관·병상 분포를 비교하는 공공데이터 분석 프로젝트입니다.
+KOSIS OpenAPI 자료를 수집해 전국 시군구의 고령인구, 의료기관, 병상 공급 현황을 연도별로 비교하는 프로젝트입니다.
 
-## 분석 범위
-- 지역: 전국 시·군·구
-- 기간: 2016~2025년(통계별 실제 공표 범위와 확정 여부를 확인한 뒤 사용)
-- 핵심 지표: 65세 이상 인구 및 비율, 의료기관 수, 전체 병상 수, 인구 대비 병상 수
+## 수집 범위
 
-## 현재 개발 단계
-현재 저장소는 비어 있어 안전한 초기 프로젝트 구조부터 구성합니다. **통계표 ID와 분류/항목 코드는 실제 API 메타데이터 조회 전까지 확정값으로 간주하지 않습니다.** 기존 대화에서 언급된 후보 ID도 검증 전에는 수집에 사용하지 않습니다.
+- 기간: 2016~2025년
+- 지역: 시군구 단위
+- 자동 갱신: 매월 1일 09:15 (한국시간)
+- 인증키: GitHub Actions Repository Secret `KOSIS_API_KEY` 사용
+- API 키는 코드, 로그, CSV에 저장하지 않습니다.
 
-## 데이터 출처
-- KOSIS OpenAPI: https://kosis.kr/openapi/
-- KOSIS 통계자료 API 가이드: https://kosis.kr/openapi/devGuide/devGuide_0201List.do
-- KOSIS 통계검색 API 가이드: https://kosis.kr/openapi/devGuide/devGuide_0701List.do
-- HIRA 보건의료빅데이터개방시스템: https://opendata.hira.or.kr/
+## 검증된 원천 통계표
 
-## 1. 로컬 실행
-Python 3.11 이상을 권장합니다.
+| 지표 | 기관·통계표 ID | 항목·주기 |
+|---|---|---|
+| 주민등록인구·연령별 인구 | KOSIS 101 / `DT_1B04006` | `T2`, 연간 |
+| 요양기관 종별 기관 수 | KOSIS 354 / `DT_HIRA4B` | 요양기관 종별, 분기 |
+| 총병상 수·인구 천명당 병상 수 | KOSIS 101 / `DT_1YL20971` | `T001`, `T10`, 연간 |
 
-```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+### 지표 정의
 
-환경변수 `KOSIS_API_KEY`에 인증키를 설정한 뒤 통계표 후보를 검색합니다.
+- 고령인구: 주민등록인구 통계에서 65세 이상 연령별 인구 합계
+- 고령인구 비율: 65세 이상 인구 ÷ 전체 인구 × 100
+- 고령인구 1만 명당 의료기관 수: 의료기관 수 ÷ 고령인구 × 10,000
+- 인구 천 명당 병상 수: KOSIS 원 통계표 `T10` 값
+- 고령인구 1만 명당 병상 수: 총병상 수 ÷ 고령인구 × 10,000
 
-```powershell
-$env:KOSIS_API_KEY="발급받은_인증키"
-python -m src.discover_tables --query "병상 수"
-python -m src.discover_tables --query "요양기관 수"
-python -m src.discover_tables --query "주민등록인구"
-```
+의료기관 수는 매년 4분기 기준으로 연도별 비교를 수행합니다. 병상 수는 원 통계표의 총병상 수(`T001`)와 인구 천 명당 병상 수(`T10`)를 각각 보존합니다.
 
-인증키를 명령 기록, 코드, README, 이슈, 커밋 또는 로그에 남기지 마세요.
+## 저장 파일
 
-## 2. GitHub Actions Secret
-저장소의 Settings → Secrets and variables → Actions → New repository secret에서 다음 이름으로 등록합니다.
+### 원자료
 
-- Name: `KOSIS_API_KEY`
-- Secret: KOSIS에서 발급받은 인증키
+- `data/raw/population_by_sigungu_2016_2025.csv`
+- `data/raw/hira_facility_counts_q4_2016_2025.csv`
+- `data/raw/beds_by_sigungu_2016_2025.csv`
 
-이 저장소의 공개 코드에는 인증키가 포함되지 않습니다.
+### 수집 감사 로그
 
-## 3. 데이터 수집 원칙
-1. KOSIS 통계검색 API로 통계표 후보를 검색합니다.
-2. 각 통계표의 기관 ID, 통계표 ID, 분류 코드(objL1~objL8), 항목 코드(itmId), 수록주기(prdSe)를 개발가이드와 실제 응답으로 확인합니다.
-3. 2016~2025년의 제공 여부와 지역 단위를 확인합니다.
-4. 동일한 행정구역 코드와 기준시점으로 자료를 결합합니다.
-5. 결측값을 0으로 대체하지 않고 결측 사유를 기록합니다.
-6. 원자료, 정제자료, 파생지표를 구분해 저장합니다.
+- `data/raw/population_collection_audit.json`
+- `data/raw/hira_facility_counts_audit.json`
+- `data/raw/beds_collection_audit.json`
 
-## 4. 지표 정의
-- 고령인구 비율(%) = 65세 이상 인구 ÷ 전체 인구 × 100
-- 고령인구 1만 명당 의료기관 수 = 의료기관 수 ÷ 65세 이상 인구 × 10,000
-- 고령인구 1만 명당 병상 수 = 전체 병상 수 ÷ 65세 이상 인구 × 10,000
-- 인구 1,000명당 병상 수 = 전체 병상 수 ÷ 전체 인구 × 1,000
+### 분석 결과
 
-분모가 0이거나 누락된 경우 지표는 계산하지 않습니다.
+- `data/processed/regional_healthcare_indicators_2016_2025.csv`
+- `data/processed/merge_audit.json`
 
-## 5. 데이터 및 보안
-- `.env`, 인증키, 개인 정보는 커밋하지 않습니다.
-- 원자료의 재배포·저장 조건은 각 제공기관의 이용약관을 확인합니다.
-- 행정구역 개편, 의료기관 분류 변경, 기준일 차이를 기록합니다.
-- 이 프로젝트는 지역 수준의 통계 분석이며 개인별 의료 필요도나 의료 접근성을 직접 진단하지 않습니다.
+## GitHub Actions
 
-## 프로젝트 구조
-```
-config/             통계표 설정(검증 후 입력)
-data/raw/           원자료(기본적으로 Git 추적 제외)
-data/processed/     정제 자료(기본적으로 Git 추적 제외)
-src/                수집 및 분석 코드
-.github/workflows/  자동화
-```
+- **Monthly KOSIS data refresh**: 매월 1일 자동 실행 및 수동 실행 지원. 인구·의료기관·병상 자료를 다시 수집하고 분석 결과를 저장소에 반영합니다.
+- **Collect KOSIS bed data**: 병상 자료만 별도로 수동 수집할 수 있습니다.
+- **Rebuild regional analysis**: 원자료를 다시 다운로드하지 않고 저장된 CSV를 이용해 결합·분석을 다시 수행합니다.
+- **KOSIS API connection test**: 실제 KOSIS 데이터 조회를 시험합니다.
+
+## 데이터 품질 원칙
+
+- 통계표 코드와 분류·항목 코드를 확인한 자료만 사용합니다.
+- 서로 다른 통계표의 행정구역 코드는 지역명과 광역단위 코드 기준으로 연결합니다.
+- 시군구 통계에 포함된 상위 시 합계 행은 하위 구 행과 중복되지 않도록 제외합니다.
+- 미공표·미매칭 값은 0으로 대체하지 않고 결측으로 유지합니다.
+- 통계표마다 공표 지역 수와 수록 기간이 다를 수 있으므로 각 감사 로그를 함께 확인합니다.
+
+## 주의사항
+
+병상 지표는 KOSIS 원 통계표의 공표 범위에 따라 일부 시군구 값이 비어 있을 수 있습니다. 결측은 병상이 0개라는 뜻이 아닙니다. 의료기관 수, 병상 수, 인구 자료의 기준 시점과 정의가 다를 수 있으므로 비교할 때 원자료의 주석과 기준을 함께 확인해야 합니다.
