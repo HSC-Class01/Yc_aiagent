@@ -67,8 +67,8 @@ class KosisClient:
     def get_table_meta(self, *, org_id: str, table_id: str, meta_type: str,
                        obj_id: str | None = None) -> Any:
         """Fetch KOSIS table metadata (TBL, PRD, ITM)."""
-        if meta_type not in {"TBL", "PRD", "ITM"}:
-            raise ValueError("meta_type은 TBL, PRD, ITM 중 하나여야 합니다.")
+        if meta_type not in {"TBL", "PRD", "ITM", "OBJ"}:
+            raise ValueError("meta_type은 TBL, PRD, ITM, OBJ 중 하나여야 합니다.")
         params: dict[str, Any] = {"type": meta_type, "orgId": org_id, "tblId": table_id}
         if obj_id:
             params["objId"] = obj_id
