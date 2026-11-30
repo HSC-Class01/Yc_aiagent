@@ -8,6 +8,7 @@ on:
     paths:
       - "src/collect_population.py"
       - "src/collect_hira_facilities.py"
+      - "src/collect_beds.py"
 
 permissions:
   contents: write
@@ -45,6 +46,10 @@ jobs:
         env:
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
         run: python -m src.collect_hira_facilities
+      - name: Collect total beds and beds per 1,000 residents
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: python -m src.collect_beds
       - name: Build merged regional indicators
         run: python -m src.build_analysis
       - name: Commit refreshed datasets
@@ -53,11 +58,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f data/raw/population_by_sigungu_2016_2025.csv data/raw/population_collection_audit.json
           git add -f data/raw/hira_facility_counts_q4_2016_2025.csv data/raw/hira_facility_counts_audit.json
+          git add -f data/raw/beds_by_sigungu_2016_2025.csv data/raw/beds_collection_audit.json
           git add -f data/processed/regional_healthcare_indicators_2016_2025.csv data/processed/merge_audit.json
           if git diff --cached --quiet; then
             echo "No dataset changes to commit."
           else
-            git commit -m "Update KOSIS regional population and HIRA facility data"
+            git commit -m "Update KOSIS regional population, HIRA facilities, and beds"
             git pull --rebase origin main
             git push
           fi
