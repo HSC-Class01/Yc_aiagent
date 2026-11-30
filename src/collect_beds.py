@@ -1,4 +1,4 @@
-"""Collect annual total beds and beds-per-1,000 residents by Si/Gun/Gu."""
+"""Collect annual total beds and beds-per-1,000 residents by Si/Gun/Gu (2016-2025)."""
 from __future__ import annotations
 
 import json
