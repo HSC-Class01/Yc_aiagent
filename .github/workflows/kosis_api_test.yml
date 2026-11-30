@@ -18,7 +18,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Probe actual HIRA quarterly data endpoint
         env:
-          KOSIS_API_KEY: \${{ secrets.KOSIS_API_KEY }}
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
         run: python -m src.probe_data
       - name: Upload probe result
         if: always()
