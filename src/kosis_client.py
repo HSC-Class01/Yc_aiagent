@@ -27,10 +27,8 @@ class KosisClient:
         response = self.session.get(f"{BASE}/{path}", params=query, timeout=self.timeout)
         response.raise_for_status()
         try:
-            return response.json()
+            payload = response.json()
         except ValueError as exc:
-            # Show a small, sanitized response excerpt to diagnose HTML/XML/API errors.
-            # Never print the request URL or the API key.
             excerpt = response.text[:500]
             excerpt = excerpt.replace(self.api_key, "[REDACTED]")
             excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\s<]+", r"\1[REDACTED]", excerpt)
