@@ -23,8 +23,8 @@ class KosisClient:
         self.timeout = timeout
         self.session = requests.Session()
 
-    def _get_json(self, path: str, params: dict[str, Any]) -> Any:
-        query = {"method": "getList", "apiKey": self.api_key, "format": "json", **params}
+    def _get_json(self, path: str, params: dict[str, Any], method: str = "getList") -> Any:
+        query = {"method": method, "apiKey": self.api_key, "format": "json", **params}
         response = self.session.get(f"{BASE}/{path}", params=query, timeout=self.timeout)
         response.raise_for_status()
         raw = response.text.lstrip("\ufeff \t\r\n")
@@ -61,6 +61,16 @@ class KosisClient:
             {"searchNm": query, "sort": "RANK", "startCount": "1",
              "resultCount": str(count)},
         )
+
+    def get_table_meta(self, *, org_id: str, table_id: str, meta_type: str,
+                       obj_id: str | None = None) -> Any:
+        """Fetch KOSIS table metadata (TBL, PRD, ITM)."""
+        if meta_type not in {"TBL", "PRD", "ITM"}:
+            raise ValueError("meta_type은 TBL, PRD, ITM 중 하나여야 합니다.")
+        params: dict[str, Any] = {"type": meta_type, "orgId": org_id, "tblId": table_id}
+        if obj_id:
+            params["objId"] = obj_id
+        return self._get_json("statisticsData.do", params, method="getMeta")
 
     def get_table_data(self, *, org_id: str, table_id: str, item_id: str,
                        obj_l1: str, period: str, start: str, end: str,
