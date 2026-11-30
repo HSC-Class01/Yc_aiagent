@@ -19,10 +19,12 @@ HIRA_TO_POP_PREFIX = {
 def normalize_hira_region(row: pd.Series) -> str:
     name = str(row["C1_NM"]).strip()
     prefix = str(row["hira_prefix"])
-    # HIRA writes some city-district names as "수원시 장안구";
-    # resident-register data stores the final district name separately.
+    # HIRA may write "수원시 장안구" or "고양시 일산 서구";
+    # resident-register labels are "장안구" and "일산서구".
     if prefix in {"31", "33", "34", "35", "37", "38"} and " " in name:
-        name = name.rsplit(" ", 1)[-1]
+        first, remainder = name.split(" ", 1)
+        if first.endswith("시"):
+            name = remainder.replace(" ", "")
     if prefix == "21" and name == "진구":
         name = "부산진구"
     if prefix == "41" and name == "세종시":
@@ -41,14 +43,16 @@ def main() -> None:
     hira = pd.read_csv(hira_path, dtype={"C1": str})
     population_rows_before_filter = len(pop)
 
-    # Some tables include both a city subtotal (e.g. 수원시) and its
-    # subordinate gu rows. HIRA reports only the subordinate districts.
+    # Remove only city subtotals that have subordinate gu rows.
+    # Do not remove the child gu rows that happen to share the same 4-digit prefix.
     parent_codes: set[tuple[int, str]] = set()
     for year, group in pop.groupby("year"):
         codes = group["region_code"].dropna().astype(str).tolist()
         code_set = set(codes)
         for code in codes:
-            if any(other != code and other.startswith(code[:4]) for other in code_set):
+            if code.endswith("0") and any(
+                other != code and other.startswith(code[:4]) for other in code_set
+            ):
                 parent_codes.add((int(year), code))
     pop["is_parent_city_aggregate"] = [
         (int(year), str(code)) in parent_codes
