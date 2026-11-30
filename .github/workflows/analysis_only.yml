@@ -34,8 +34,16 @@ jobs:
             echo "No analysis changes to commit."
           else
             git commit -m "Rebuild regional healthcare indicators"
-            git pull --rebase origin main
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then
+                exit 0
+              fi
+              echo "Push race detected; retrying rebase and push ($attempt/5)."
+              sleep 3
+            done
+            exit 1
           fi
       - name: Upload analysis output
         if: always()
