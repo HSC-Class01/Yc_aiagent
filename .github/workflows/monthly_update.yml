@@ -1,0 +1,32 @@
+name: Monthly KOSIS data refresh
+
+on:
+  schedule:
+    - cron: "15 0 1 * *" # 매월 1일 09:15 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-credentials:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Check KOSIS secret exists
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          if not os.getenv("KOSIS_API_KEY"):
+              raise SystemExit("KOSIS_API_KEY secret is missing. Add it in Settings > Secrets and variables > Actions.")
+          print("KOSIS_API_KEY is configured. Secret value is not displayed.")
+          PY
+      - name: Note
+        run: echo "Table IDs and classification codes must be verified before enabling automated data collection."
