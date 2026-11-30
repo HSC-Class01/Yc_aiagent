@@ -83,5 +83,38 @@ def main() -> None:
     print(f"Population data endpoint returned {len(pop_rows)} rows for 2025.")
 
 
+    # Bed availability indicator: official KOSIS e-local indicator.
+    bed_meta = client.get_table_meta(
+        org_id="101", table_id="DT_1YL20971", meta_type="ITM"
+    )
+    bed_periods = client.get_table_meta(
+        org_id="101", table_id="DT_1YL20971", meta_type="PRD"
+    )
+    bed_payload = client.get_table_data(
+        org_id="101", table_id="DT_1YL20971", item_id="ALL",
+        obj_l1="ALL", start="2025", end="2025", frequency="Y",
+    )
+    bed_rows = to_rows(bed_payload)
+    bed_meta_rows = to_rows(bed_meta)
+    bed_prd_rows = to_rows(bed_periods)
+    (out / "beds_per_1000_probe.json").write_text(
+        json.dumps({
+            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+            "table": "101/DT_1YL20971",
+            "period": "2025",
+            "metadata_row_count": len(bed_meta_rows),
+            "period_metadata": bed_prd_rows,
+            "row_count": len(bed_rows),
+            "columns": list(bed_rows[0]) if bed_rows else [],
+            "sample_rows": bed_rows[:20],
+            "metadata_sample": bed_meta_rows[:20],
+            "response_excerpt": bed_payload if not bed_rows else None,
+        }, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(f"Bed-per-1,000 indicator returned {len(bed_rows)} rows for 2025.")
+    if not bed_rows:
+        raise SystemExit(f"No bed indicator rows returned: {str(bed_payload)[:500]}")
+
+
 if __name__ == "__main__":
     main()
