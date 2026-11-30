@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 import requests
@@ -26,11 +27,20 @@ class KosisClient:
         response = self.session.get(f"{BASE}/{path}", params=query, timeout=self.timeout)
         response.raise_for_status()
         try:
-            payload = response.json()
+            return response.json()
         except ValueError as exc:
-            raise KosisError("KOSIS 응답이 JSON이 아닙니다. 인증키와 요청 조건을 확인하세요.") from exc
+            # Show a small, sanitized response excerpt to diagnose HTML/XML/API errors.
+            # Never print the request URL or the API key.
+            excerpt = response.text[:500]
+            excerpt = excerpt.replace(self.api_key, "[REDACTED]")
+            excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\s<]+", r"\1[REDACTED]", excerpt)
+            content_type = response.headers.get("Content-Type", "unknown")
+            raise KosisError(
+                f"KOSIS 응답이 JSON이 아닙니다 "
+                f"(HTTP {response.status_code}, Content-Type: {content_type}). "
+                f"응답 일부(민감정보 제거): {excerpt!r}"
+            ) from exc
         if isinstance(payload, dict) and (payload.get("err") or payload.get("errMsg")):
-            # Do not include request URL: it may contain the API key.
             raise KosisError(f"KOSIS API 오류: {payload.get('errMsg', payload.get('err'))}")
         return payload
 
@@ -45,10 +55,7 @@ class KosisClient:
     def get_table_data(self, *, org_id: str, table_id: str, item_id: str,
                        obj_l1: str, period: str, start: str, end: str,
                        frequency: str = "Y", **classifications: str) -> Any:
-        """Fetch selected table data after metadata codes have been verified.
-
-        obj_l1, item_id and any additional obj_l2..obj_l8 are table-specific.
-        """
+        """Fetch selected table data after metadata codes have been verified."""
         params: dict[str, Any] = {
             "orgId": org_id, "tblId": table_id, "itmId": item_id,
             "objL1": obj_l1, "prdSe": frequency,
