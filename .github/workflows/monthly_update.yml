@@ -8,8 +8,6 @@ on:
     paths:
       - "src/collect_population.py"
       - "src/collect_hira_facilities.py"
-      - "src/build_analysis.py"
-      - ".github/workflows/monthly_update.yml"
 
 permissions:
   contents: write
