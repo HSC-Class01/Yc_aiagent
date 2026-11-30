@@ -25,6 +25,10 @@ jobs:
         env:
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
         run: python -m src.run_discovery
+      - name: Probe HIRA quarterly data endpoint
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: python -m src.probe_data
       - name: Upload discovery results
         if: always()
         uses: actions/upload-artifact@v4
