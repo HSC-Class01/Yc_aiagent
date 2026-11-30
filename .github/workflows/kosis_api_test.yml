@@ -1,13 +1,13 @@
 name: KOSIS API connection test
-
 on:
   workflow_dispatch:
-
+  push:
+    paths:
+      - "src/probe_data.py"
 permissions:
   contents: read
-
 jobs:
-  discover-statistical-tables:
+  test-kosis-data:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,19 +16,15 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Search KOSIS statistical tables
+      - name: Probe actual HIRA quarterly data endpoint
         env:
-          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
-        run: python -m src.run_discovery
-      - name: Probe HIRA quarterly data endpoint
-        env:
-          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+          KOSIS_API_KEY: \${{ secrets.KOSIS_API_KEY }}
         run: python -m src.probe_data
-      - name: Upload discovery results
+      - name: Upload probe result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kosis-table-discovery
+          name: kosis-data-probe
           path: discovery/
           if-no-files-found: warn
           retention-days: 14
