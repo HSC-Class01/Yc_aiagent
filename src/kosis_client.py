@@ -6,8 +6,8 @@ import os
 import re
 from typing import Any
 
-import requests
 import json5
+import requests
 
 BASE = "https://kosis.kr/openapi"
 
@@ -32,10 +32,10 @@ class KosisClient:
         try:
             payload = response.json()
         except ValueError:
-            # KOSIS sometimes returns JavaScript/JSON5-style objects with bare keys.
+            # KOSIS sometimes emits JavaScript-object-style data, not strict JSON.
             normalized = re.sub(
-                r'([{,]\\s*)([A-Za-z_][A-Za-z0-9_]*)\\s*:',
-                r'\\1"\\2":',
+                r'([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:',
+                r'\1"\2":',
                 raw,
             )
             try:
@@ -45,7 +45,7 @@ class KosisClient:
                     payload = json5.loads(raw)
                 except ValueError as exc:
                     excerpt = raw[:500].replace(self.api_key, "[REDACTED]")
-                    excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\\s<]+", r"\\1[REDACTED]", excerpt)
+                    excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\s<]+", r"\1[REDACTED]", excerpt)
                     content_type = response.headers.get("Content-Type", "unknown")
                     raise KosisError(
                         f"KOSIS 응답을 JSON으로 해석할 수 없습니다 "
@@ -75,7 +75,7 @@ class KosisClient:
         return self._get_json("statisticsData.do", params, method="getMeta")
 
     def get_table_data(self, *, org_id: str, table_id: str, item_id: str,
-                       obj_l1: str, period: str, start: str, end: str,
+                       obj_l1: str, start: str, end: str,
                        frequency: str = "Y", **classifications: str) -> Any:
         """Fetch selected table data after metadata codes have been verified."""
         params: dict[str, Any] = {
