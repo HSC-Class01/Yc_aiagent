@@ -32,24 +32,21 @@ class KosisClient:
         try:
             payload = response.json()
         except ValueError:
-            # Some KOSIS endpoints return JavaScript-object-style data:
-            # [{ORG_ID:"117",ORG_NM:"..."}], which is not strict JSON.
-            # Quote bare property names, then parse; never evaluate the response.
+            # KOSIS sometimes returns JavaScript/JSON5-style objects with bare keys.
             normalized = re.sub(
-                r'([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:',
-                r'\1"\2":',
+                r'([{,]\\s*)([A-Za-z_][A-Za-z0-9_]*)\\s*:',
+                r'\\1"\\2":',
                 raw,
             )
             try:
                 payload = json.loads(normalized)
             except ValueError:
                 try:
-                    # KOSIS search sometimes emits JSON5-like text with unquoted keys.
                     payload = json5.loads(raw)
                 except ValueError as exc:
                     excerpt = raw[:500].replace(self.api_key, "[REDACTED]")
-                excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\s<]+", r"\1[REDACTED]", excerpt)
-                content_type = response.headers.get("Content-Type", "unknown")
+                    excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\\s<]+", r"\\1[REDACTED]", excerpt)
+                    content_type = response.headers.get("Content-Type", "unknown")
                     raise KosisError(
                         f"KOSIS 응답을 JSON으로 해석할 수 없습니다 "
                         f"(HTTP {response.status_code}, Content-Type: {content_type}). "
