@@ -1,0 +1,72 @@
+{
+  "source": "KOSIS",
+  "org_id": "101",
+  "table_id": "DT_1B04006",
+  "item_id": "T2",
+  "population_definition": "주민등록 총인구수",
+  "elderly_definition": "65세 이상 연령별 인구 합계",
+  "generated_at_utc": "2026-11-30T01:39:31.830124+00:00",
+  "years": [
+    {
+      "year": 2016,
+      "source_rows": 10323,
+      "sigungu_rows": 261,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2017,
+      "source_rows": 10323,
+      "sigungu_rows": 261,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2018,
+      "source_rows": 10323,
+      "sigungu_rows": 261,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2019,
+      "source_rows": 10323,
+      "sigungu_rows": 261,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2020,
+      "source_rows": 10878,
+      "sigungu_rows": 276,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2021,
+      "source_rows": 10323,
+      "sigungu_rows": 261,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2022,
+      "source_rows": 10878,
+      "sigungu_rows": 276,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2023,
+      "source_rows": 10804,
+      "sigungu_rows": 274,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2024,
+      "source_rows": 10915,
+      "sigungu_rows": 277,
+      "elderly_age_categories": 36
+    },
+    {
+      "year": 2025,
+      "source_rows": 10915,
+      "sigungu_rows": 277,
+      "elderly_age_categories": 36
+    }
+  ],
+  "total_rows": 2685
+}

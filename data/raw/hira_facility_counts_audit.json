@@ -1,0 +1,80 @@
+{
+  "source": "KOSIS",
+  "org_id": "354",
+  "table_id": "DT_HIRA4B",
+  "period_selection": "Q4 snapshot for each year, 2016-2025",
+  "generated_at_utc": "2026-11-30T01:40:18.374223+00:00",
+  "years": [
+    {
+      "year": 2016,
+      "period": "201604",
+      "row_count": 4288
+    },
+    {
+      "year": 2017,
+      "period": "201704",
+      "row_count": 4288
+    },
+    {
+      "year": 2018,
+      "period": "201804",
+      "row_count": 4288
+    },
+    {
+      "year": 2019,
+      "period": "201904",
+      "row_count": 4288
+    },
+    {
+      "year": 2020,
+      "period": "202004",
+      "row_count": 4288
+    },
+    {
+      "year": 2021,
+      "period": "202104",
+      "row_count": 4556
+    },
+    {
+      "year": 2022,
+      "period": "202204",
+      "row_count": 4556
+    },
+    {
+      "year": 2023,
+      "period": "202304",
+      "row_count": 4556
+    },
+    {
+      "year": 2024,
+      "period": "202404",
+      "row_count": 4590
+    },
+    {
+      "year": 2025,
+      "period": "202504",
+      "row_count": 4590
+    }
+  ],
+  "total_rows": 44288,
+  "columns": [
+    "C1_OBJ_NM",
+    "C2_NM",
+    "DT",
+    "C2",
+    "C1",
+    "PRD_SE",
+    "UNIT_NM_ENG",
+    "ITM_ID",
+    "TBL_ID",
+    "ITM_NM",
+    "TBL_NM",
+    "PRD_DE",
+    "LST_CHN_DE",
+    "C1_NM",
+    "UNIT_NM",
+    "ORG_ID",
+    "C2_OBJ_NM",
+    "reference_year"
+  ]
+}
