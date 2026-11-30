@@ -1,4 +1,4 @@
-"""Merge population, HIRA facility counts, and bed supply into regional indicators (2016-2025)."""
+"""Merge population, HIRA facility counts, and bed supply into regional indicators."""
 from __future__ import annotations
 
 import json
@@ -85,6 +85,7 @@ def main() -> None:
         how="left",
     ).drop(columns=["reference_year"], errors="ignore")
 
+    # The bed indicator table uses HIRA-style province prefixes, not resident-register prefixes.
     beds["bed_prefix"] = beds["region_code"].str[:2]
     beds["region_prefix"] = beds["bed_prefix"].map(HIRA_TO_POP_PREFIX)
     beds = beds[beds["region_prefix"].notna()].copy()
@@ -92,6 +93,14 @@ def main() -> None:
     bed_values = beds[
         ["year", "join_key", "total_beds", "beds_source_population", "beds_per_1000"]
     ]
+    bed_source_coverage = bed_values[["year", "join_key"]].merge(
+        pop[["year", "join_key"]].drop_duplicates(),
+        on=["year", "join_key"],
+        how="left",
+        indicator=True,
+    )
+    beds_source_matched_rows = int((bed_source_coverage["_merge"] == "both").sum())
+    beds_source_unmatched_rows = int((bed_source_coverage["_merge"] == "left_only").sum())
     merged = merged.merge(bed_values, on=["year", "join_key"], how="left")
     merged["beds_per_10000_elderly"] = (
         merged["total_beds"] / merged["elderly_population"] * 10000
@@ -126,10 +135,15 @@ def main() -> None:
         "beds_matched_rows": int(merged["beds_coverage"].sum()),
         "beds_unmatched_rows": int((~merged["beds_coverage"]).sum()),
         "beds_match_rate_pct": round(float(merged["beds_coverage"].mean() * 100), 2),
+        "beds_source_matched_rows": beds_source_matched_rows,
+        "beds_source_unmatched_rows": beds_source_unmatched_rows,
+        "beds_source_match_rate_pct": round(
+            beds_source_matched_rows / len(bed_source_coverage) * 100, 2
+        ) if len(bed_source_coverage) else 0.0,
         "facility_categories": [
             c for c in facility.columns if c not in {"reference_year", "join_key"}
         ],
-        "note": "병상 수는 KOSIS T001 총병상수 및 T10 인구 천명당 병상수. 미매칭 지역은 0으로 대체하지 않고 결측으로 유지.",
+        "note": "병상 수는 KOSIS T001 총병상수 및 T10 인구 천명당 병상수. 병상 통계가 시 단위 합계로만 공표된 지역은 하위 구에 배분하지 않음. 미매칭 지역은 0으로 대체하지 않고 결측으로 유지.",
     }
     (out / "merge_audit.json").write_text(
         json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8"
