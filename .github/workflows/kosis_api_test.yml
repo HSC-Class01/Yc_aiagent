@@ -2,6 +2,11 @@ name: KOSIS API connection test
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "requirements.txt"
+      - ".github/workflows/kosis_api_test.yml"
 
 permissions:
   contents: read
