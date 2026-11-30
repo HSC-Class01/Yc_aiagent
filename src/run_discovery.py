@@ -70,7 +70,7 @@ def main() -> None:
         for query in query_list:
             try:
                 raw = client.search_tables(query, count=100)
-                for row in as_rows(raw)[:10]:
+                for row in as_rows(raw)[:5]:
                     org_id = get_value(row, "ORG_ID", "orgId", "org_id")
                     table_id = get_value(row, "TBL_ID", "tblId", "tbl_id")
                     if not org_id or not table_id:
