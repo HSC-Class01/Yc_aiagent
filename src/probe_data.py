@@ -1,4 +1,4 @@
-"""Probe the verified HIRA facility table with a bounded one-quarter data request."""
+"""Probe the verified HIRA facility table with one bounded 2025 Q4 data request."""
 from __future__ import annotations
 
 import json
