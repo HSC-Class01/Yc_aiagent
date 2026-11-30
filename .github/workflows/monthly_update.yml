@@ -9,6 +9,7 @@ on:
       - "src/collect_population.py"
       - "src/collect_hira_facilities.py"
       - "src/build_analysis.py"
+      - ".github/workflows/monthly_update.yml"
 
 permissions:
   contents: write
@@ -59,6 +60,7 @@ jobs:
             echo "No dataset changes to commit."
           else
             git commit -m "Update KOSIS regional population and HIRA facility data"
+            git pull --rebase origin main
             git push
           fi
       - name: Upload collected datasets
