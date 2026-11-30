@@ -1,0 +1,86 @@
+{
+  "source": "KOSIS",
+  "org_id": "101",
+  "table_id": "DT_1YL20971",
+  "item_ids": {
+    "T001": "총병상수",
+    "T002": "주민등록인구",
+    "T10": "인구 천명당 의료기관병상수"
+  },
+  "period": "annual, 2016-2025",
+  "generated_at_utc": "2026-11-30T01:43:48.424391+00:00",
+  "years": [
+    {
+      "year": 2016,
+      "source_rows": 738,
+      "sigungu_rows": 201,
+      "available_bed_values": 201,
+      "available_rate_values": 201
+    },
+    {
+      "year": 2017,
+      "source_rows": 736,
+      "sigungu_rows": 201,
+      "available_bed_values": 200,
+      "available_rate_values": 200
+    },
+    {
+      "year": 2018,
+      "source_rows": 734,
+      "sigungu_rows": 201,
+      "available_bed_values": 199,
+      "available_rate_values": 199
+    },
+    {
+      "year": 2019,
+      "source_rows": 732,
+      "sigungu_rows": 201,
+      "available_bed_values": 198,
+      "available_rate_values": 198
+    },
+    {
+      "year": 2020,
+      "source_rows": 734,
+      "sigungu_rows": 201,
+      "available_bed_values": 198,
+      "available_rate_values": 198
+    },
+    {
+      "year": 2021,
+      "source_rows": 732,
+      "sigungu_rows": 201,
+      "available_bed_values": 198,
+      "available_rate_values": 198
+    },
+    {
+      "year": 2022,
+      "source_rows": 732,
+      "sigungu_rows": 201,
+      "available_bed_values": 198,
+      "available_rate_values": 198
+    },
+    {
+      "year": 2023,
+      "source_rows": 732,
+      "sigungu_rows": 201,
+      "available_bed_values": 198,
+      "available_rate_values": 198
+    },
+    {
+      "year": 2024,
+      "source_rows": 734,
+      "sigungu_rows": 201,
+      "available_bed_values": 199,
+      "available_rate_values": 199
+    },
+    {
+      "year": 2025,
+      "source_rows": 734,
+      "sigungu_rows": 201,
+      "available_bed_values": 199,
+      "available_rate_values": 199
+    }
+  ],
+  "total_rows": 2010,
+  "note": "총병상수는 원 통계표의 T001 값이며, 비율은 T10 값을 그대로 보존."
+}
