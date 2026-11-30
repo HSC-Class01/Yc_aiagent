@@ -85,7 +85,9 @@ def main() -> None:
         how="left",
     ).drop(columns=["reference_year"], errors="ignore")
 
-    beds["region_prefix"] = beds["region_code"].str[:2]
+    beds["bed_prefix"] = beds["region_code"].str[:2]
+    beds["region_prefix"] = beds["bed_prefix"].map(HIRA_TO_POP_PREFIX)
+    beds = beds[beds["region_prefix"].notna()].copy()
     beds["join_key"] = beds["region_prefix"] + "|" + beds["region_name"].astype(str)
     bed_values = beds[
         ["year", "join_key", "total_beds", "beds_source_population", "beds_per_1000"]
