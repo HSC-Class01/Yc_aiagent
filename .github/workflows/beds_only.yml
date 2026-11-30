@@ -1,0 +1,50 @@
+name: Collect KOSIS bed data
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/collect_beds.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kosis-bed-collection
+  cancel-in-progress: false
+
+jobs:
+  collect-beds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Collect 2016-2025 beds by Si/Gun/Gu
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: python -m src.collect_beds
+      - name: Commit bed dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/raw/beds_by_sigungu_2016_2025.csv data/raw/beds_collection_audit.json
+          if git diff --cached --quiet; then
+            echo "No bed data changes to commit."
+          else
+            git commit -m "Add KOSIS regional bed data"
+            git pull --rebase origin main
+            git push
+          fi
+      - name: Upload bed dataset
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kosis-bed-data
+          path: data/raw/beds_*
+          if-no-files-found: warn
+          retention-days: 30
