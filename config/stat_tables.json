@@ -17,11 +17,11 @@
     {
       "purpose": "medical_facility_counts",
       "search_query": "시군구별 종별 요양기관 현황",
-      "org_id": "",
-      "tbl_id": "",
-      "prd_se": "Y",
-      "status": "미검증",
-      "notes": "연도별 지역단위 및 기관 종별 항목 확인 후 입력"
+      "org_id": "354",
+      "tbl_id": "DT_HIRA4B",
+      "prd_se": "Q",
+      "status": "메타데이터 검증 완료 / 실제 데이터 조회 테스트 중",
+      "notes": "KOSIS 메타데이터 확인: 시군구별 × 요양기관종별, 기관 수(개), 2009년 1분기~2026년 2분기. 연도별 비교에는 매년 4분기 자료를 사용 예정."
     },
     {
       "purpose": "beds_per_1000",
