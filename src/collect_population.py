@@ -84,7 +84,7 @@ def main() -> None:
         total = (
             df[df["is_total"]]
             .groupby([region_code_col, region_name_col], as_index=False)["DT"]
-            .sum()
+            .sum(min_count=1)
             .rename(columns={"DT": "total_population"})
         )
         elderly = (
