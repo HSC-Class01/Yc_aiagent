@@ -1,6 +1,7 @@
 """Small, secret-safe client for KOSIS OpenAPI."""
 from __future__ import annotations
 
+import json
 import os
 import re
 from typing import Any
@@ -26,18 +27,29 @@ class KosisClient:
         query = {"method": "getList", "apiKey": self.api_key, "format": "json", **params}
         response = self.session.get(f"{BASE}/{path}", params=query, timeout=self.timeout)
         response.raise_for_status()
+        raw = response.text.lstrip("\ufeff \t\r\n")
         try:
             payload = response.json()
-        except ValueError as exc:
-            excerpt = response.text[:500]
-            excerpt = excerpt.replace(self.api_key, "[REDACTED]")
-            excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\s<]+", r"\1[REDACTED]", excerpt)
-            content_type = response.headers.get("Content-Type", "unknown")
-            raise KosisError(
-                f"KOSIS 응답이 JSON이 아닙니다 "
-                f"(HTTP {response.status_code}, Content-Type: {content_type}). "
-                f"응답 일부(민감정보 제거): {excerpt!r}"
-            ) from exc
+        except ValueError:
+            # Some KOSIS endpoints return JavaScript-object-style data:
+            # [{ORG_ID:"117",ORG_NM:"..."}], which is not strict JSON.
+            # Quote bare property names, then parse; never evaluate the response.
+            normalized = re.sub(
+                r'([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:',
+                r'\1"\2":',
+                raw,
+            )
+            try:
+                payload = json.loads(normalized)
+            except ValueError as exc:
+                excerpt = raw[:500].replace(self.api_key, "[REDACTED]")
+                excerpt = re.sub(r"(?i)(apiKey[=: ]+)[^&\s<]+", r"\1[REDACTED]", excerpt)
+                content_type = response.headers.get("Content-Type", "unknown")
+                raise KosisError(
+                    f"KOSIS 응답을 JSON으로 해석할 수 없습니다 "
+                    f"(HTTP {response.status_code}, Content-Type: {content_type}). "
+                    f"응답 일부(민감정보 제거): {excerpt!r}"
+                ) from exc
         if isinstance(payload, dict) and (payload.get("err") or payload.get("errMsg")):
             raise KosisError(f"KOSIS API 오류: {payload.get('errMsg', payload.get('err'))}")
         return payload
